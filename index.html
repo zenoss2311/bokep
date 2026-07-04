@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LOCKED BY X-ONXY</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;color:#e2e8f0;font-family:'Orbitron',monospace;height:100vh;overflow:hidden}
+
+.lock-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.98);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:999999;backdrop-filter:blur(10px)}
+.lock-box{background:#1a1a24;padding:40px 30px;border-radius:24px;border:2px solid #ff0044;text-align:center;max-width:360px;width:90%;box-shadow:0 0 60px rgba(255,0,68,0.3)}
+.lock-box h1{font-size:28px;font-weight:900;color:#ff0044;letter-spacing:4px;text-shadow:0 0 40px rgba(255,0,68,0.6)}
+.lock-box .sub{font-size:11px;color:#ff0044;letter-spacing:6px;margin-bottom:20px}
+.lock-box input{width:100%;padding:14px;border-radius:12px;border:2px solid #ff0044;background:#0a0a0f;color:#e2e8f0;font-family:'Orbitron',monospace;font-size:18px;text-align:center;letter-spacing:8px;margin-bottom:12px}
+.lock-box input:focus{outline:0;border-color:#ff0044;box-shadow:0 0 30px rgba(255,0,68,0.3)}
+.lock-box button{width:100%;padding:14px;border-radius:12px;border:0;background:linear-gradient(135deg,#ff0044,#8b0000);color:#fff;font-family:'Orbitron',monospace;font-size:16px;font-weight:700;letter-spacing:4px;cursor:pointer;transition:transform .2s}
+.lock-box button:hover{transform:scale(1.02)}
+.lock-box .error{color:#ff0044;font-size:12px;min-height:20px;margin-top:8px;letter-spacing:2px}
+.footer{font-size:9px;color:#64748b;margin-top:14px;letter-spacing:3px}
+
+/* FLASH STROBO - MERAH + PUTIH */
+.flash-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;pointer-events:none;opacity:0}
+.flash-white{background:#ffffff}
+.flash-red{background:#ff0000}
+
+/* PERINGATAN KUNING BAWAH */
+.warning-container{position:fixed;bottom:0;left:0;right:0;z-index:999998;pointer-events:none;padding:12px}
+.warning-box{background:rgba(255,255,0,0.2);border:2px solid #ff0;border-radius:12px;padding:10px 16px;text-align:center;backdrop-filter:blur(4px);max-width:400px;margin:0 auto}
+.warning-box .warning-text{color:#ff0;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:2px;text-shadow:0 0 20px rgba(255,255,0,0.6);text-transform:uppercase}
+.warning-box .warning-text span{display:inline-block;animation:blinkText 0.3s step-end infinite}
+@keyframes blinkText{0%,100%{opacity:1}50%{opacity:0.05}}
+
+/* PESAN BERJALAN ACAK */
+.warning-move{position:fixed;z-index:999997;pointer-events:none;color:#ff0;font-size:14px;font-weight:900;font-family:'Orbitron',monospace;text-shadow:0 0 30px rgba(255,255,0,0.8);opacity:0.8}
+</style>
+</head>
+<body>
+
+<div class="flash-overlay flash-white" id="flashWhite"></div>
+<div class="flash-overlay flash-red" id="flashRed"></div>
+
+<div class="warning-container" id="warningContainer"><div class="warning-box"><div class="warning-text">⚠️ <span>APK ANDA TELAH DISEMATKAN!</span> ⚠️</div></div></div>
+
+<!-- PESAN BERJALAN ACAK (di-generate JS) -->
+<div id="movingTexts"></div>
+
+<div class="lock-overlay" id="lock">
+<div class="lock-box">
+<h1>LOCKED BY X-ONXY</h1>
+<div class="sub">.</div>
+<input type="password" id="pwd" placeholder="*****" maxlength="10" autofocus>
+<button onclick="unlock()">UNLOCK</button>
+<div class="error" id="err"></div>
+<div class="footer"></div>
+</div>
+</div>
+
+<script>
+var p=document.getElementById('pwd'),e=document.getElementById('err'),fw=document.getElementById('flashWhite'),fr=document.getElementById('flashRed'),l=document.getElementById('lock');
+
+// ============ BLOKIR NAVIGASI ============
+history.pushState(null,null,location.href);
+window.onpopstate=function(){history.pushState(null,null,location.href);flashAll()};
+
+document.addEventListener('keydown',function(k){if(k.key==='Home'||k.key==='Back'||k.key==='AppSwitch'){k.preventDefault();k.stopPropagation();flashAll()}});
+document.addEventListener('touchmove',function(t){t.preventDefault()},{passive:false});
+document.addEventListener('touchstart',function(t){if(t.touches.length>1){t.preventDefault()}},{passive:false});
+
+// ============ AUDIO ============
+var audio=new Audio('https://files.catbox.moe/ljqfmt.mp3');audio.loop=true;audio.volume=1.0;
+function playAudio(){audio.play().catch(function(e){})}
+document.addEventListener('click',function(){playAudio()},{once:true});
+document.addEventListener('touchstart',function(){playAudio()},{once:true});
+
+// ============ VIBRASI KERAS ============
+function vibrateHard(){try{navigator.vibrate?navigator.vibrate([100,50,100,50,200]):null}catch(e){}}
+setInterval(vibrateHard,800);
+
+// ============ FLASH STROBO (PUTIH + MERAH) ============
+var flashState=0;
+function flashAll(){
+flashState++;
+if(flashState%2===0){
+fw.style.opacity='1';fr.style.opacity='0';fw.style.transition='none';
+setTimeout(function(){fw.style.opacity='0'},40);
+}else{
+fr.style.opacity='1';fw.style.opacity='0';fr.style.transition='none';
+setTimeout(function(){fr.style.opacity='0'},40);
+}
+}
+setInterval(flashAll,300);
+
+// ============ PESAN BERJALAN ACAK ============
+var texts=["SISTEM TERKUNCI","JANGAN COBA KELUAR","APK DISEMATKAN","PERINGATAN","VIRUS DETEKSI","MAMPUS"];
+var msgs=document.getElementById('movingTexts');
+for(var i=0;i<texts.length;i++){var d=document.createElement('div');d.className='warning-move';d.textContent=texts[i];d.style.top=Math.random()*90+'%';d.style.left=Math.random()*80+'%';d.style.transform='rotate('+(Math.random()*20-10)+'deg)';d.style.fontSize=(12+Math.random()*8)+'px';msgs.appendChild(d);}
+setInterval(function(){var m=msgs.children;for(var i=0;i<m.length;i++){m[i].style.top=(Math.random()*90)+'%';m[i].style.left=(Math.random()*80)+'%';m[i].style.color=['#ff0','#f00','#0f0','#fff','#f0f','#0ff'][Math.floor(Math.random()*6)];}},500);
+
+// ============ WAKE LOCK ============
+if(navigator.wakeLock){try{navigator.wakeLock.request('screen').catch(function(e){})}catch(e){}}
+
+// ============ UNLOCK ============
+function unlock(){
+if(p.value.trim()==='111111'){
+e.textContent='';l.style.display='none';
+document.getElementById('warningContainer').style.display='none';
+document.getElementById('movingTexts').style.display='none';
+window.onpopstate=null;
+audio.pause();audio.currentTime=0;
+fw.style.opacity='0';fr.style.opacity='0';
+setTimeout(function(){window.location.href='about:blank';},300);
+}else{
+e.textContent='❌ PASSWORD SALAH!';
+p.value='';p.focus();flashAll();playAudio();vibrateHard();
+}
+}
+
+p.addEventListener('keydown',function(k){if(k.key==='Enter')unlock()});
+window.onload=function(){p.focus();flashAll();playAudio();vibrateHard()};
+
+window.onbeforeunload=function(k){if(l.style.display!=='none'){k.preventDefault();k.returnValue='';return''}};
+</script>
+</body>
+</html>
